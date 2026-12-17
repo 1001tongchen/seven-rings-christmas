@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>七环圣诞树 · Merry Christmas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08182d;color:#ffebbd;font:14px system-ui;overflow:hidden}
+main{height:100vh;height:100dvh;display:grid;grid-template-rows:1fr auto 1fr;place-items:center;position:relative;isolation:isolate;cursor:pointer;background:radial-gradient(ellipse at 50% 60%,#1a505c,transparent 70%),linear-gradient(#081529,#113348 75%,#061626)}
+canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+header{text-align:center;z-index:1}
+h1{font:italic clamp(31px,6.1vh,82px)/1.18 Georgia,serif;margin:0;text-shadow:0 0 22px #ffcf7640}
+small{display:block;font:12px/2 'Microsoft YaHei',sans-serif;letter-spacing:.44em;padding-left:.44em;color:#d7e8e7}
+small:before,small:after{content:'✧';margin:0 12px;color:#ecc67f}
+video{width:min(100vw,77dvh);aspect-ratio:13/12;display:block;mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 5% 95%,transparent);mask-composite:intersect}
+footer{display:flex;gap:12px;align-items:center;z-index:2}
+button{font:14px system-ui;letter-spacing:.08em;color:inherit;cursor:pointer;border:1px solid #f6dba95c;border-radius:40px;background:#071a2a80;height:44px;padding:0 21px;display:flex;align-items:center;justify-content:center;gap:10px}
+button:hover,button:focus-visible{background:#315060}
+#pause{width:44px;padding:0}
+svg{fill:currentColor;width:16px;height:16px}
+@media(max-aspect-ratio:4/5){header{align-self:end;margin-bottom:5vh}footer{align-self:start;margin-top:5vh}h1{font-size:10vw}}
+@media(max-height:520px){video{width:min(100vw,74dvh)}h1{font-size:24px}small{display:none}button{height:34px}#pause{width:34px}}
+</style>
+<main>
+<header><h1>Merry Christmas</h1><small>七环圣诞树</small></header>
+<video src="seven-rings-ruyi-web.mp4" autoplay muted loop playsinline aria-label="七个闪着金光的圆环，从俯视转成一棵圣诞树"></video>
+<canvas aria-hidden="true"></canvas>
+<footer>
+<button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4v12a4 3 0 1 0 2 2.6V8l9-2v8a4 3 0 1 0 2 2.6V1z"/></svg><span>开启音乐</span></button>
+<button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),g=c.getContext('2d'),p=$('#pause'),s=$('#sound');
+function sync(){
+ p.setAttribute('aria-label',v.paused?'播放':'暂停');
+ p.querySelector('path').setAttribute('d',v.paused?'M6 3L21 12 6 21Z':'M5 4h5v16H5zm9 0h5v16h-5z');
+ s.setAttribute('aria-pressed',!v.muted);
+ $('span').textContent=v.error?'视频加载失败，点击重试':v.muted?'开启音乐':'关闭音乐';
+}
+for(const e of ['play','pause','volumechange','error','loadeddata'])v.addEventListener(e,sync);
+function play(){if(v.error)v.load();v.play().catch(sync)}
+p.onclick=e=>{e.stopPropagation();v.paused?play():v.pause()};
+$('main').onclick=()=>{v.muted=!v.muted;if(v.paused)play();sync()};
+let w,h,t=0,last=0;
+function fit(){w=innerWidth;h=innerHeight;const d=Math.min(2,devicePixelRatio);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0)}
+fit();addEventListener('resize',fit);
+const flakes=Array.from({length:360},(_,i)=>[Math.random(),Math.random(),Math.random(),i<210]);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function frame(now){
+ requestAnimationFrame(frame);if(now-last<33)return;
+ if(!v.paused&&!reduce.matches)t+=Math.min(60,now-last)/1000;last=now;
+ g.clearRect(0,0,w,h);
+ for(const [a,b,r,star] of flakes){
+ const x=a*w+(star?0:18*Math.sin(t*.45+17*b)),y=star?b*h:(b*h+t*(12+r*r*45))%(h+10)-5;
+ const edge=Math.min(1,Math.abs(x-w/2)/Math.min(w*.46,h*.35));
+ g.globalAlpha=(.06+.64*edge*edge)*(star?.65+.3*Math.sin(2*t+a*80):.45+.55*r);
+ g.fillStyle=star?'#ffedc0':'#f1fcff';g.beginPath();g.arc(x,y,star?.35+r*.9:.55+r*r*2.1,0,7);g.fill();
+ }
+}
+sync();requestAnimationFrame(frame);
+</script>
+</html>
